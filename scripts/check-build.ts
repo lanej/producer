@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 
 const result = await Bun.build({
-  entrypoints: ["../cli.ts", "../runtime/host-extension.ts", "../runtime/interactive-host.ts"].map(
+  entrypoints: ["../cli.ts", "../runtime/host-extension.ts", "../runtime/interactive-host.ts", "./studio-package-use.ts"].map(
     (entry) => fileURLToPath(new URL(entry, import.meta.url)),
   ),
   target: "bun",

@@ -27,6 +27,6 @@ If you develop against a Studio checkout, pass its absolute path to `bun run lin
 
 ## Studio compatibility
 
-Producer's implementation lives in this repository. The current integration shares Studio's configuration, retained SQLite schema, task and handoff contracts, and Pi host. This preserves existing attempts and the supervisor fence across the repository split. Use compatible Studio and Producer versions when resuming managed work. The runtime and dashboard sources were extracted from the [Studio source at the split](https://github.com/lanej/studio/tree/a948cf614dcb98da598d6a8d2a5f527ab0a3ea27/execution).
+Producer's implementation lives in this repository. The current integration shares Studio's configuration, retained SQLite schema, task and handoff contracts, and Pi host. This preserves existing attempts and the supervisor fence across the repository split. Use compatible Studio and Producer versions when resuming managed work. A running Producer process holds a shared lock on its installed Studio package. Stop the supervisor and let active task hosts settle before upgrading Studio. The runtime and dashboard sources were extracted from the [Studio source at the split](https://github.com/lanej/studio/tree/a948cf614dcb98da598d6a8d2a5f527ab0a3ea27/execution).
 
 Run `bun run check:build` and `bun run check:ui` after binding Studio. The UI check exercises the Studio composer and the standalone Producer dashboard.
