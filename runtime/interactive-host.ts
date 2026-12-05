@@ -18,7 +18,7 @@ import { ReasoningLevel } from "@lanej/studio/config.ts";
 import { studioRoot } from "../roots.ts";
 import { registerReadRendering } from "@lanej/studio/model-tools/read-renderer.ts";
 import { processFailure, processStart } from "@lanej/studio/process.ts";
-import { assignmentInputExtension } from "@lanej/studio/worker/extensions/assignment-input.ts";
+import { retainedAssignmentInput } from "./interactive-attendance.ts";
 import { currentPaneId, requireInteractivePane } from "@lanej/studio/execution/interactive-target.ts";
 import { ExecutionPhase, ExecutionStore, VerificationPhase, type Execution } from "@lanej/studio/execution/store.ts";
 import { executeAssignment, type InteractiveWorker } from "./worker.ts";
@@ -89,11 +89,21 @@ async function session(
   return { ...created, services, diagnostics: [] };
 }
 
-const runWorker: InteractiveWorker = async ({ cwd, directory, selection, profile, tools, prompt, check, signal }) => {
+const runWorker: InteractiveWorker = async ({
+  cwd,
+  directory,
+  selection,
+  profile,
+  tools,
+  prompt,
+  check,
+  signal,
+  onSessionCreated,
+}) => {
   if (mode) throw new Error("This attempt already used its native worker");
   await check();
   const sessionManager = SessionManager.create(cwd, directory, { id });
-  const extensions = [assignmentInputExtension(check), registerReadRendering];
+  const extensions = [retainedAssignmentInput(check, () => store.attempt(id).attendance), registerReadRendering];
   const runtime = await createAgentSessionRuntime(
     async ({ sessionManager: current }) => {
       if (current !== sessionManager) throw new Error("The assigned session cannot change");
@@ -121,6 +131,7 @@ const runWorker: InteractiveWorker = async ({ cwd, directory, selection, profile
       console.error(processFailure(error).message);
     });
   };
+  const stopObservation = onSessionCreated(runtime.session);
   signal.addEventListener("abort", abortTurn, { once: true });
   const stopUsage = watchUsage(runtime.session, (time, total, output) => {
     store.recordUsage(time, total, output);
@@ -136,6 +147,7 @@ const runWorker: InteractiveWorker = async ({ cwd, directory, selection, profile
   } finally {
     stopUsage();
     signal.removeEventListener("abort", abortTurn);
+    await stopObservation();
   }
 };
 

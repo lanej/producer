@@ -103,6 +103,7 @@ export type InteractiveWorker = (assignment: {
   prompt: string;
   check: () => Promise<void>;
   signal: AbortSignal;
+  onSessionCreated: (session: AgentSession) => () => Promise<void>;
 }) => Promise<string>;
 
 export function startAssignmentHeartbeat(
@@ -176,7 +177,8 @@ export async function executeAssignment(
       row.controllerSession = session;
       row.controllerSessionFile = ctx.sessionManager.getSessionFile();
     });
-    if (interactiveWorker === undefined) observation = observeAssignment(store, { id, token }, controller);
+    const recording = observeAssignment(store, { id, token }, controller);
+    observation = recording;
     const check = async (): Promise<void> => {
       abort.throwIfAborted();
       const configured = (await loadConfig()).runtime.projects.find(
@@ -254,6 +256,8 @@ export async function executeAssignment(
         role === AgentRole.Worker
           ? [...tools.filter((tool) => tool.name !== "read"), ...writableTools(project, store.attempt(id), check)]
           : undefined;
+      const attendance = role === AgentRole.Worker ? store.attempt(id).attendance : undefined;
+      const rolePrompt = role === AgentRole.Worker ? `${prompt}\n${workerAttendance(attendance)}` : prompt;
       if (workerTools && interactiveWorker) {
         const result = await interactiveWorker({
           cwd: checkout.path,
@@ -261,19 +265,15 @@ export async function executeAssignment(
           selection,
           profile: attempt.profile,
           tools: workerTools,
-          prompt,
+          prompt: rolePrompt,
           check,
           signal: abort,
+          onSessionCreated: (session) => recording.subscribe(session, "worker", check, attendance),
         });
         await check();
         return result;
       }
       try {
-        const attendance = role === AgentRole.Worker ? store.attempt(id).attendance : undefined;
-        const rolePrompt =
-          role === AgentRole.Worker && observation !== undefined
-            ? `${prompt}\n${workerAttendance(attendance)}`
-            : prompt;
         const result = await runner.runChild(ctx, role, rolePrompt, {
           pi,
           cwd: checkout.path,
@@ -311,7 +311,7 @@ export async function executeAssignment(
             watchUsage(created, (time, total, output) => {
               store.recordUsage(time, total, output);
             });
-            stopObservation = observation?.subscribe(
+            stopObservation = recording.subscribe(
               created,
               role === AgentRole.Worker ? "worker" : "review",
               check,

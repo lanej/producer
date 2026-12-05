@@ -214,7 +214,7 @@ export function observeAssignment(store: ExecutionStore, binding: AttemptBinding
         if (attendance !== current.attendance) {
           attendance = current.attendance;
           try {
-            await session.steer(workerAttendance(attendance));
+            await session.steer(workerAttendance(attendance), undefined, { source: "extension" });
           } catch (error) {
             note(`Could not signal attendance to Pi: ${processFailure(error).message}`);
           }
