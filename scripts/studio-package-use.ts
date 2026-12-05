@@ -10,9 +10,10 @@ const shared = dirname(legacyStudio);
 const lockName = ".studio-package-use.lock";
 const legacyPackage =
   basename(parent) === "releases" && basename(legacyStudio) === "studio" && basename(shared) === "share";
+// The installer creates the lock before moving the manifest out of place.
 const installedPackage =
   basename(studio) === "studio" &&
-  (basename(parent) === "lib" || existsSync(join(parent, lockName)) || existsSync(join(studio, "installation.json")));
+  (basename(parent) === "lib" || existsSync(join(studio, "installation.json")) || existsSync(join(parent, lockName)));
 const lib = legacyPackage ? join(dirname(shared), "lib") : installedPackage ? parent : undefined;
 
 if (lib !== undefined) {
