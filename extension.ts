@@ -17,6 +17,7 @@ export default function producerUI(pi: ExtensionAPI): void {
             ctx.ui.notify(error instanceof Error ? error.message : String(error), "error");
             done();
           },
+          () => Math.max(3, tui.terminal.rows - Math.max(4, Math.floor(tui.terminal.rows * 0.16))),
         );
         return view.component;
       });

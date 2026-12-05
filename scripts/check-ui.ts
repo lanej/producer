@@ -44,6 +44,7 @@ try {
   await see(/full startup help/u);
   terminal.write("/producer\r");
   await see(/No retained attempts/u);
+  await see(/Esc close/u);
   terminal.write("q");
   terminal.write("ready-to-edit");
   await see(/ready-to-edit/u);
