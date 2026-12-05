@@ -37,7 +37,8 @@ import {
 export type LaunchWorkerPane = (zellij: Zellij, ...args: Parameters<Zellij["launch"]>) => Promise<number>;
 
 export async function ensureRuntime(): Promise<void> {
-  const config = await loadConfig();
+  const path = configPath();
+  const config = await loadConfig(path);
   if (!config.runtime.enabled) throw new Error("Studio runtime is disabled");
   const store = new ExecutionStore();
   try {
@@ -52,6 +53,11 @@ export async function ensureRuntime(): Promise<void> {
         detached: true,
         stdio: ["ignore", log, log],
         cwd: packageRoot,
+        env: {
+          ...process.env,
+          ...(process.env["STUDIO_CONFIG"] === undefined ? {} : { STUDIO_CONFIG: resolve(path) }),
+          STUDIO_STATE_DIR: resolve(store.directory),
+        },
       });
       await new Promise<void>((resolve, reject) => {
         child.once("spawn", resolve);

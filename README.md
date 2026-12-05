@@ -21,7 +21,7 @@ If you develop against a Studio checkout, pass its absolute path to `bun run lin
 
 - `producer` or `producer lead` opens the Studio conversation.
 - `producer status` opens the dashboard directly. Redirected output prints a summary. `--json` prints the retained snapshot for scripts.
-- `producer start` requests a detached supervisor. Check `producer status --json` to confirm that it owns scheduling.
+- `producer start` requests a detached supervisor. Relative `STUDIO_CONFIG` and `STUDIO_STATE_DIR` paths resolve from the directory where you run the command. Check `producer status --json` to confirm that it owns scheduling.
 - `producer stop` stops admission. Existing task hosts settle under their retained ownership.
 - `producer skill` prints workflow and recovery guidance.
 
