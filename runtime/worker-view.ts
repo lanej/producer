@@ -243,7 +243,12 @@ export class RuntimeWorkerView {
       this.change({
         attendance: this.attempt.attendance === "attended" ? "unattended" : "attended",
       });
-    else if (matchesKey(key, "s") && this.canChange && this.recording?.worker != null) {
+    else if (
+      matchesKey(key, "s") &&
+      this.canChange &&
+      this.attempt.attendance === "attended" &&
+      this.recording?.worker != null
+    ) {
       const worker = this.recording.worker;
       const field = new Editor(this.tui, piTheme.getEditorTheme(), {
         paddingX: this.settings.getEditorPaddingX(),
@@ -385,7 +390,7 @@ export class RuntimeWorkerView {
     const controls = [
       this.pinnedToken === undefined ? "Esc back" : "Esc close view",
       ...(this.canChange ? ["a attendance"] : []),
-      ...(this.canChange && recording?.worker != null ? ["s steer"] : []),
+      ...(this.canChange && this.attempt.attendance === "attended" && recording?.worker != null ? ["s steer"] : []),
       ...(this.pinnedToken === undefined && this.launches.length > 1 ? ["h/l launches"] : []),
       "Ctrl+O tools",
       "PgUp/PgDn scroll",

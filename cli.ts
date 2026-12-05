@@ -1,31 +1,22 @@
 import { Command, Option } from "commander";
 import manifest from "./package.json" with { type: "json" };
-import { join } from "node:path";
 import { startSession } from "@lanej/studio/sessions/launcher.ts";
-import { loadConfig } from "@lanej/studio/config.ts";
-import { packageRoot } from "./roots.ts";
 import { registerRuntimeCommands } from "./runtime/cli.ts";
-
-async function openStudio(args: string[] = []): Promise<void> {
-  const lead = args.length === 0 ? (await loadConfig()).profile?.lead : undefined;
-  const defaults = lead ? ["--provider", lead.provider, "--model", lead.model, "--thinking", lead.reasoning] : [];
-  await startSession(["--extension", join(packageRoot, "extension.ts"), ...defaults, ...args]);
-}
 
 const program = new Command()
   .name("producer")
-  .description("Open Studio with approved-work execution and a Producer dashboard")
+  .description("Open the Studio conversation or operate the Producer runtime")
   .version(manifest.version)
   .action(async () => {
-    await openStudio();
+    await startSession();
   });
 program
   .command("lead [args...]")
-  .description("Open the Studio conversation and Producer dashboard")
+  .description("Open the Studio conversation")
   .allowUnknownOption()
   .allowExcessArguments()
   .action(async (_args: string[], _options: unknown, command: Command) => {
-    await openStudio(command.args);
+    await startSession(command.args);
   });
 
 registerRuntimeCommands(program, "producer");

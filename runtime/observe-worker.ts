@@ -58,7 +58,7 @@ export function recordedToolResult(toolName: string, result: unknown) {
 
 const modeMessage: Record<Attendance, string> = {
   unattended:
-    "Attendance is Unattended. Continue within the approved brief without waiting for routine replies. If a genuine blocker requires operator action, record the question and the specific next action.",
+    "Attendance is Unattended. Continue within the approved brief without soliciting user interaction. If a consequential decision, permission, or approval is required, record the blocker and stop the affected work.",
   attended:
     "Attendance is Attended. The operator is available for questions and guidance. Continue within the approved brief unless a decision is required.",
 };
@@ -219,12 +219,15 @@ export function observeAssignment(store: ExecutionStore, binding: AttemptBinding
             note(`Could not signal attendance to Pi: ${processFailure(error).message}`);
           }
         }
-        const request = store.observation.take(binding, worker);
+        const request = store.transaction(() => {
+          if (store.attempt(binding.id).attendance !== "attended") return undefined;
+          return store.observation.take(binding, worker);
+        });
         if (request === undefined) return;
         let dispatchAttempted = false;
         try {
           await check();
-          if (!receiving()) {
+          if (!receiving() || store.attempt(binding.id).attendance !== "attended") {
             store.observation.stopDelivery(request.id, false);
             return;
           }

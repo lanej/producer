@@ -274,6 +274,7 @@ await test("answering tolerates lease renewal while guarding request, writer, ad
     assert.equal(answered.phase, ExecutionPhase.Queued);
     assert.equal(answered.heartbeatAt, renewedAt);
     assert.equal(answered.operatorDecisions?.length, 1);
+    assert.equal(answered.attendance, "attended");
     assert.equal(latestDecision(answered)?.answer?.text, "accepted marker");
     assert.equal(answered.launchToken, undefined);
     await mkdir(join(directory, "delivery", id), { recursive: true });

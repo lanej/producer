@@ -196,17 +196,17 @@ function columns(snapshot: RuntimeStatus, panes: ReadonlyMap<string, ActiveWorke
   ];
 }
 
-export async function createRuntimeDashboard(
+async function createRuntimeDashboard(
   initial: RuntimeStatus,
   tui: TUI,
   onClose: () => void,
   reject: (error: unknown) => void,
-  viewportRows: () => number = () => tui.terminal.rows,
 ) {
   const config = await loadConfig();
   const keys = config.keybindings.runtimeStatus;
   const zellij = await dashboardZellij();
   let panes = zellij === undefined ? new Map<string, ActiveWorkerPane>() : await activeWorkerPanes(initial);
+  const { terminal } = tui;
   function openUrl(href: string): void {
     if (preview !== undefined || workerView !== undefined) return;
     for (const [id, target] of panes) {
@@ -243,7 +243,7 @@ export async function createRuntimeDashboard(
   const runtimeTitle = "Producer";
   const title = `${paint(sage.colors.mdLink)("\u{F0FCE}")} ${style.bold(runtimeTitle)}`;
   const surface = (lines: readonly string[], width: number): string[] =>
-    Array.from({ length: viewportRows() }, (_, index) => {
+    Array.from({ length: terminal.rows }, (_, index) => {
       const line = truncateToWidth(lines[index] ?? "", width, "", true)
         .replaceAll("\x1b[0m", `\x1b[0m${baseForeground}${baseBackground}`)
         .replaceAll("\x1b[39m", baseForeground)
@@ -264,7 +264,7 @@ export async function createRuntimeDashboard(
     lifecycle.abort();
     onClose();
   };
-  let boardHeight = viewportRows();
+  let boardHeight = terminal.rows;
   const board = createStatusBoard({
     title: runtimeTitle,
     columns: columns(initial, panes),
@@ -417,13 +417,13 @@ export async function createRuntimeDashboard(
       } else board.handleInput(input);
     },
     render(width: number) {
-      if (workerView !== undefined) return workerView.render(width, viewportRows());
-      if (viewportRows() < 8 || width < 22)
+      if (workerView !== undefined) return workerView.render(width, terminal.rows);
+      if (terminal.rows < 8 || width < 22)
         return surface([["Resize terminal", paneKeyHint(keys.close, "close")].filter(Boolean).join(" · ")], width);
-      if (preview !== undefined) return surface(preview.render(width, viewportRows()), width);
+      if (preview !== undefined) return surface(preview.render(width, terminal.rows), width);
       const notice = paneError ?? (stale === undefined ? undefined : `Stale · ${stale}`);
       const refreshWarning = notice === undefined ? [] : [truncateToWidth(style.error(notice), width)];
-      const available = viewportRows() - refreshWarning.length;
+      const available = terminal.rows - refreshWarning.length;
       const overview = dashboardOverview(title, snapshot, style, width, available);
       // The overview replaces the board's built-in title row.
       boardHeight = available - overview.length + 1;
