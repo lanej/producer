@@ -29,7 +29,7 @@ import { requireUnattendedTask, ExecutionBeads, heartbeat } from "@lanej/studio/
 import { packageRoot } from "../roots.ts";
 import { writableTools } from "@lanej/studio/execution/tools.ts";
 import { safeGit, networkGit } from "@lanej/studio/execution/git.ts";
-import { deliverAssignment } from "@lanej/studio/execution/delivery.ts";
+import { deliverAssignment } from "./delivery.ts";
 import { preparePublicationBase } from "@lanej/studio/execution/publication-base.ts";
 import { approvedHandoffTask } from "@lanej/studio/execution/publication-graph.ts";
 import { octo } from "@lanej/studio/integrations/octo.ts";

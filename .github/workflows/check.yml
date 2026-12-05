@@ -25,3 +25,4 @@ jobs:
       - run: bun studio-dependency/node_modules/typescript/lib/tsc.js -p tsconfig.json
       - run: bun run check:build
       - run: bun run check:ui
+      - run: bun test tests/
