@@ -1,8 +1,10 @@
-# Producer
+<h1><img src="docs/brand/producer-lockup-midnight.svg" alt="Producer" width="405"></h1>
 
-Producer runs approved work and can open the [Studio](https://github.com/lanej/studio) conversation with its usual models, tools, and local planning. Attended workers accept live guidance. Unattended workers run without interaction and retain blockers that require the operator.
+Producer schedules approved work, supervises workers and reviewers, and shows each attempt in a terminal dashboard. You can guide an attended worker as it runs. Unattended workers record blockers for you to resolve.
 
-Producer owns scheduling, the managed worker and reviewer hosts, and their dashboard. Beads owns readiness and claims. The worktree manager owns checkout allocation. Publisher owns pull requests and merge effects.
+Run `producer` to open the [Studio](https://github.com/lanej/studio) conversation with its usual models, tools, and local planning. Beads tracks task readiness and claims, the worktree manager allocates checkouts, and Publisher handles pull requests and merges.
+
+The [Producer brand sheet](docs/brand/README.md) includes the clapperboard, wordmark, and dashboard glyph.
 
 ## Start
 
